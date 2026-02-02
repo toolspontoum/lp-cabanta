@@ -5,6 +5,28 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Points } from "@react-three/drei";
 import * as THREE from "three";
 
+const createRng = (seed: number) => {
+    let value = seed;
+    return () => {
+        value = (value * 1664525 + 1013904223) % 4294967296;
+        return value / 4294967296;
+    };
+};
+
+const generateSpherePositions = (count: number, seed = 42) => {
+    const rand = createRng(seed);
+    const p = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+        const r = 2.5;
+        const theta = 2 * Math.PI * rand();
+        const phi = Math.acos(2 * rand() - 1);
+        p[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        p[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+        p[i * 3 + 2] = r * Math.cos(phi);
+    }
+    return p;
+};
+
 const vertexShader = `
     uniform float uTime;
     uniform float uPulseTime;
@@ -72,18 +94,7 @@ function SpherePoints() {
     const { raycaster, mouse, camera } = useThree();
 
     const count = 6000; // Increased density
-    const { positions } = useMemo(() => {
-        const p = new Float32Array(count * 3);
-        for (let i = 0; i < count; i++) {
-            const r = 2.5;
-            const theta = 2 * Math.PI * Math.random();
-            const phi = Math.acos(2 * Math.random() - 1);
-            p[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-            p[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-            p[i * 3 + 2] = r * Math.cos(phi);
-        }
-        return { positions: p };
-    }, []);
+    const positions = useMemo(() => generateSpherePositions(count, 101), [count]);
 
     const uniforms = useMemo(() => ({
         uTime: { value: 0 },

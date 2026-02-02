@@ -5,6 +5,28 @@ import { Float, Environment, Points, PointMaterial, MeshDistortMaterial } from "
 import { useRef, useState, useMemo } from "react";
 import * as THREE from "three";
 
+const createRng = (seed: number) => {
+    let value = seed;
+    return () => {
+        value = (value * 1664525 + 1013904223) % 4294967296;
+        return value / 4294967296;
+    };
+};
+
+const generateParticlePositions = (count: number, seed = 7) => {
+    const rand = createRng(seed);
+    const p = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+        const r = 3 + rand() * 3;
+        const theta = rand() * 2 * Math.PI;
+        const phi = Math.acos(2 * rand() - 1);
+        p[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        p[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+        p[i * 3 + 2] = r * Math.cos(phi);
+    }
+    return p;
+};
+
 function NeuralCore() {
     const meshRef = useRef<THREE.Mesh>(null!);
 
@@ -34,18 +56,7 @@ function NeuralCore() {
 }
 
 function DataParticles({ count = 1500 }) {
-    const points = useMemo(() => {
-        const p = new Float32Array(count * 3);
-        for (let i = 0; i < count; i++) {
-            const r = 3 + Math.random() * 3;
-            const theta = Math.random() * 2 * Math.PI;
-            const phi = Math.acos(2 * Math.random() - 1);
-            p[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-            p[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-            p[i * 3 + 2] = r * Math.cos(phi);
-        }
-        return p;
-    }, [count]);
+    const points = useMemo(() => generateParticlePositions(count, 11), [count]);
 
     const pointsRef = useRef<THREE.Points>(null!);
     useFrame((state) => {

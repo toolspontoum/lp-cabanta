@@ -67,7 +67,7 @@ export default function Testimonials() {
 
                             <div className="flex-grow">
                                 <p className="text-zinc-300 text-lg md:text-xl font-serif leading-relaxed italic mb-10">
-                                    "{item.content}"
+                                    &ldquo;{item.content}&rdquo;
                                 </p>
                             </div>
 
